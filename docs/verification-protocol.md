@@ -5,7 +5,7 @@
 ## 共通の前提
 
 - repo を clone 済み: `git clone https://github.com/cc-works-cl/task-mesh-tag-mvp.git`
-- Postgres + pg_trgm が起動済み: `docker compose up -d postgres`
+- Postgres + pg_trgm が起動済み: `docker-compose up -d postgres`
 - 依存と migration 完了: `pnpm install && pnpm prisma migrate dev`
 - 初期テスト緑: `pnpm test` で `health check` が通る
 

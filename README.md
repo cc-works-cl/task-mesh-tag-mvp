@@ -25,7 +25,7 @@ git clone https://github.com/cc-works-cl/task-mesh-tag-mvp.git
 cd task-mesh-tag-mvp
 
 # 2. Postgres + pg_trgm を起動
-docker compose up -d postgres
+docker-compose up -d postgres
 
 # 3. 依存と migration
 pnpm install
