@@ -59,4 +59,16 @@ export class TagRepository {
       throw err;
     }
   }
+
+  countAll(): Promise<number> {
+    return this.prisma.tag.count();
+  }
+
+  async groupByOwner(): Promise<Array<{ ownerId: string; count: number }>> {
+    const rows = await this.prisma.tag.groupBy({
+      by: ["ownerId"],
+      _count: { _all: true },
+    });
+    return rows.map((r) => ({ ownerId: r.ownerId, count: r._count._all }));
+  }
 }
