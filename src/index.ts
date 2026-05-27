@@ -7,6 +7,7 @@ import { PrismaClient } from "@prisma/client";
 import { TagRepository } from "./repository/tag-repository.js";
 import { TagService } from "./service/tag-service.js";
 import { createTagsRouter } from "./api/tags.js";
+import { createTagsStatsRouter } from "./api/tags-stats.js";
 
 export type AppDeps = {
   prisma: PrismaClient;
@@ -22,6 +23,8 @@ export function createApp(deps: AppDeps = { prisma: new PrismaClient() }): Expre
 
   const tagRepository = new TagRepository(deps.prisma);
   const tagService = new TagService(tagRepository);
+  // /tags/stats を /tags/:id より先にマウントしてルート競合を回避する
+  app.use("/tags", createTagsStatsRouter(tagRepository));
   app.use("/tags", createTagsRouter(tagService));
 
   return app;
