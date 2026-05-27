@@ -10,7 +10,8 @@
 // 認可は Application 層の Policy で合成する。
 
 generator client {
-  provider = "prisma-client-js"
+  provider        = "prisma-client-js"
+  previewFeatures = ["postgresqlExtensions"]
 }
 
 datasource db {
