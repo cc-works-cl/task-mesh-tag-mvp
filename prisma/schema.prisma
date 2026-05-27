@@ -1,0 +1,54 @@
+// task-mesh-tag-mvp Prisma schema
+// 検証用 dummy リポジトリ。実プロダクトのスキーマではない (DISCLAIMER.md 参照)
+//
+// Tag / Role / User の最小スキーマ。
+// - User: 認証主体 (タグの所有者になりうる)
+// - Role: 権限のグループ (User に紐づく)
+// - Tag: タスクや投稿に付与されるタグ (本検証の主役)
+//
+// Tag は Role を知らない (CLAUDE.md の責務 3 行ルール厳守)。
+// 認可は Application 層の Policy で合成する。
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider   = "postgresql"
+  url        = env("DATABASE_URL")
+  extensions = [pg_trgm]
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  createdAt DateTime @default(now())
+
+  roles Role[]
+  tags  Tag[]
+}
+
+model Role {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  permissions String[] // ["tag:read", "tag:write", "tag:delete"] のような scope
+  createdAt   DateTime @default(now())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String
+}
+
+model Tag {
+  id          String   @id @default(cuid())
+  name        String   @db.VarChar(60)
+  description String?  @db.Text
+  scope       String   @default("public") // 認可 scope。Policy 層で利用
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  owner   User   @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  ownerId String
+
+  @@index([name])
+  @@index([ownerId])
+}

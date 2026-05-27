@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: dev
+          POSTGRES_PASSWORD: dev
+          POSTGRES_DB: task_mesh_tag_mvp
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U dev -d task_mesh_tag_mvp"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Enable pg_trgm extension
+        env:
+          PGPASSWORD: dev
+        run: |
+          psql -h localhost -U dev -d task_mesh_tag_mvp -c "CREATE EXTENSION IF NOT EXISTS pg_trgm;"
+
+      - run: pnpm prisma migrate deploy
+        env:
+          DATABASE_URL: postgresql://dev:dev@localhost:5432/task_mesh_tag_mvp?schema=public
+
+      - run: pnpm test
+        env:
+          DATABASE_URL: postgresql://dev:dev@localhost:5432/task_mesh_tag_mvp?schema=public
